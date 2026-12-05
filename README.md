@@ -10,6 +10,14 @@ inferensi dilakukan di CPU.
 - ADR: lihat [docs/ADR-001-fastapi.md](docs/ADR-001-fastapi.md) dan
   [docs/ADR-002-mobilenet.md](docs/ADR-002-mobilenet.md)
 
+## Anggota Tim
+
+| Nama | NIM |
+|------|-----|
+| Trio Achmad Faradilah Hadi | 26051905005 |
+| Muhammad Ainurrofiq Anwar Buhang | 26051905007 |
+| Gregorius Aldi Bagaskoro | 26051905017 |
+| Alina Rusyda Hariadi | 26051905023 |
 ---
 
 ## Struktur Proyek
