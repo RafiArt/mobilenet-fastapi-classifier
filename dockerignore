@@ -1,0 +1,12 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+docs
+samples
+*.md
+*.jpg
+*.jpeg
+*.png

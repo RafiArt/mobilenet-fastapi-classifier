@@ -10,20 +10,34 @@ inferensi dilakukan di CPU.
 - ADR: lihat [docs/ADR-001-fastapi.md](docs/ADR-001-fastapi.md) dan
   [docs/ADR-002-mobilenet.md](docs/ADR-002-mobilenet.md)
 
-## Anggota Tim
+## Anggota Tim (Kelompok 3)
 
-| Nama | NIM |
-|------|-----|
-| Trio Achmad Faradilah Hadi | 26051905005 |
+| Nama                             | NIM         |
+| -------------------------------- | ----------- |
+| Trio Achmad Faradilah Hadi       | 26051905005 |
 | Muhammad Ainurrofiq Anwar Buhang | 26051905007 |
-| Gregorius Aldi Bagaskoro | 26051905017 |
-| Alina Rusyda Hariadi | 26051905023 |
+| Gregorius Aldi Bagaskoro         | 26051905017 |
+| Alina Rusyda Hariadi             | 26051905023 |
+
+Program Studi S2 Informatika, Fakultas Teknik, Universitas Negeri Surabaya.
+
+---
+
+## Ringkasan Keputusan Teknologi (ADR)
+
+| Dokumen | Keputusan | Alternatif yang ditolak |
+| ------- | --------- | ----------------------- |
+| [ADR-001](docs/ADR-001-fastapi.md) | **FastAPI** + Uvicorn | Flask, Django REST Framework, Flask + Gunicorn + marshmallow |
+| [ADR-002](docs/ADR-002-mobilenet.md) | **MobileNetV3-Large** (`IMAGENET1K_V2`) | ResNet50, ResNet18, EfficientNet-B0, ViT-B/16 |
+
+Alasan lengkap ada di masing-masing dokumen ADR.
+
 ---
 
 ## Struktur Proyek
 
 ```
-uas/
+mobilenet-fastapi-classifier/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py        # FastAPI app: /health, /predict
@@ -32,9 +46,14 @@ uas/
 ├── docs/
 │   ├── ADR-001-fastapi.md
 │   └── ADR-002-mobilenet.md
+├── samples/           # Gambar contoh untuk uji /predict
+│   ├── kucing.jpeg
+│   ├── bola-lama.jpeg
+│   └── test_image.jpg
 ├── Dockerfile
 ├── requirements.txt
 ├── .dockerignore
+├── .gitignore
 └── README.md
 ```
 
@@ -53,7 +72,7 @@ Contoh respons `POST /predict`:
 
 ```json
 {
-  "filename": "kucing.jpg",
+  "filename": "kucing.jpeg",
   "top_prediction": { "label": "Egyptian cat", "confidence": 0.4123 },
   "predictions": [
     { "label": "Egyptian cat", "confidence": 0.4123 },
@@ -62,6 +81,8 @@ Contoh respons `POST /predict`:
   ]
 }
 ```
+
+Angka confidence di atas hanya contoh; nilai sebenarnya bergantung pada gambar.
 
 Batasan:
 
@@ -80,8 +101,8 @@ sudah terpasang. Cek dengan `docker --version`.
 1. **Clone repo lalu masuk direktori**
 
    ```bash
-   git clone <URL_REPO_GITHUB_KAMI>.git
-   cd uas
+   git clone https://github.com/RafiArt/mobilenet-fastapi-classifier.git
+   cd mobilenet-fastapi-classifier
    ```
 
 2. **Build image**
@@ -110,13 +131,13 @@ sudah terpasang. Cek dengan `docker --version`.
 4. **Uji endpoint**
    - Buka `http://localhost:8000/docs` untuk Swagger UI, lalu klik
      `POST /predict` → `Try it out` → unggah gambar → `Execute`.
-   - Atau pakai `curl`:
+   - Atau pakai `curl` (jalankan dari folder repo, gambar contoh ada di `samples/`):
 
      ```bash
      curl -s http://localhost:8000/health
      curl -s -X POST "http://localhost:8000/predict" \
           -H "accept: application/json" \
-          -F "file=@/path/ke/gambar.jpg;type=image/jpeg"
+          -F "file=@samples/kucing.jpeg;type=image/jpeg"
      ```
 
 5. **Menghentikan layanan**
@@ -156,14 +177,15 @@ Buka `http://localhost:8000/docs`.
 
 ## Verifikasi Cepat
 
+Pastikan layanan sudah berjalan (langkah A.3 atau B.4), lalu dari folder repo:
+
 ```bash
 # 1. Health check
 curl http://localhost:8000/health
 # → {"status":"ok","model":"mobilenet_v3_large (IMAGENET1K_V2)","device":"cpu"}
 
-# 2. Prediksi dengan gambar contoh (download sampel dulu)
-curl -L -o kucing.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Cat_November_2010-1a.jpg/320px-Cat_November_2010-1a.jpg
-curl -X POST http://localhost:8000/predict -F "file=@kucing.jpg;type=image/jpeg"
+# 2. Prediksi dengan gambar contoh
+curl -X POST http://localhost:8000/predict -F "file=@samples/kucing.jpeg;type=image/jpeg"
 ```
 
 ---
@@ -177,12 +199,4 @@ curl -X POST http://localhost:8000/predict -F "file=@kucing.jpg;type=image/jpeg"
 | `415 Unsupported Media Type`     | `Content-Type` tidak dalam daftar yang diizinkan | Tambahkan `;type=image/jpeg` di `curl -F`.                     |
 | Build Docker lambat              | Download wheel `torch` ~200 MB                   | Normal. Build berikutnya pakai cache.                          |
 | Container exit saat startup      | Memori Docker < 2 GB                             | Naikkan alokasi memori Docker Desktop ke ≥ 2 GB.               |
-
----
-
-## Anggota Kelompok
-
-- Nama – NIM
-- Nama – NIM
-- Nama – NIM
-- Nama – NIM
+| `curl: (26) Failed to open/read local data` | Path gambar salah / bukan dari folder repo | Jalankan dari folder repo atau pakai path lengkap ke gambar. |
